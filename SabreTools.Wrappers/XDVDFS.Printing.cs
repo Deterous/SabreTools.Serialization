@@ -3,8 +3,8 @@ using System.Collections.Generic;
 using System.IO;
 using System.Text;
 using SabreTools.Data.Models.XDVDFS;
-using SabreTools.IO;
 using SabreTools.IO.Extensions;
+using SabreTools.Numerics.Extensions;
 using SabreTools.Text.Extensions;
 
 namespace SabreTools.Wrappers
@@ -46,7 +46,7 @@ namespace SabreTools.Wrappers
                 foreach (DirectoryRecord dr in subFiles)
                 {
                     _dataSource.Seek(initialOffset + Constants.SectorSize * dr.ExtentOffset, SeekOrigin.Begin);
-                    byte[] magic = _dataSource.ReadBytes(16);
+                    byte[] magic = _dataSource.PeekBytes(16);
                     string extension = Path.GetExtension(Encoding.UTF8.GetString(dr.Filename)).TrimStart('.');
                     WrapperType ft = WrapperFactory.GetFileType(magic, extension);
                     var wrapper = WrapperFactory.CreateWrapper(ft, _dataSource);
@@ -127,7 +127,7 @@ namespace SabreTools.Wrappers
             List<DirectoryRecord> files = [];
             foreach (DirectoryRecord dr in dd.DirectoryRecords)
             {
-                Print(builder, dr, recursive);
+                Print(builder, dr);
 
                 // Append files to queue for recursive printing
                 if (recursive && (dr.FileFlags & FileFlags.DIRECTORY) != FileFlags.DIRECTORY)
