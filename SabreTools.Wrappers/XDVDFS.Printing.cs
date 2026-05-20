@@ -36,7 +36,7 @@ namespace SabreTools.Wrappers
             foreach (var kvp in Model.DirectoryDescriptors)
             {
                 var files = Print(builder, kvp.Value, kvp.Key, recursive);
-                if (recursive)
+                if (recursive && files is not null)
                     subFiles.AddRange(files);
             }
 
