@@ -1,7 +1,9 @@
 using System;
 using System.Collections.Generic;
+using System.IO;
 using System.Text;
 using SabreTools.Data.Models.XDVDFS;
+using SabreTools.IO.Extensions;
 using SabreTools.Text.Extensions;
 
 namespace SabreTools.Wrappers
@@ -52,12 +54,10 @@ namespace SabreTools.Wrappers
                     byte[] magic = _dataSource.ReadBytes(16);
                     string extension = Path.GetExtension(Encoding.UTF8.GetString(dr.Filename)).TrimStart('.');
                     WrapperType ft = WrapperFactory.GetFileType(magic, extension);
-                    if (ft is null)
-                        continue;
                     var wrapper = WrapperFactory.CreateWrapper(ft, _dataSource);
                     if (wrapper is null || wrapper is not IPrintable printable)
                         continue;
-                    printable.PrintInformation(builder, Recursive);
+                    printable.PrintInformation(builder, recursive);
                 }
             }
         }
@@ -119,7 +119,7 @@ namespace SabreTools.Wrappers
             return $"{ver.Major}.{ver.Minor}.{ver.Build}.{ver.Revision}";
         }
 
-        internal static void Print(StringBuilder builder, DirectoryDescriptor dd, uint sectorNumber, bool recursive)
+        internal static void Print(StringBuilder builder, DirectoryDescriptor dd, uint sectorNumber, bool recursive = false)
         {
             builder.AppendLine($"  Directory Descriptor (Sector {sectorNumber}):");
             builder.AppendLine("  -------------------------");
@@ -137,7 +137,7 @@ namespace SabreTools.Wrappers
             builder.AppendLine();
         }
 
-        private static void Print(StringBuilder builder, DirectoryRecord dr, bool recursive)
+        private void Print(StringBuilder builder, DirectoryRecord dr, bool recursive = false)
         {
             builder.AppendLine($"      Directory Record:");
             builder.AppendLine("      -------------------------");
