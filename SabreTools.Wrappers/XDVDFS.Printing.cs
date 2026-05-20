@@ -170,7 +170,7 @@ namespace SabreTools.Wrappers
 
             // Append files to queue for recursive printing
             if (recursive && (dr.FileFlags & FileFlags.DIRECTORY) != FileFlags.DIRECTORY)
-                files.Add(dr)
+                files.Add(dr);
         }
     }
 }
