@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using System.IO;
 using System.Text;
 using SabreTools.Data.Models.XDVDFS;
+using SabreTools.IO;
 using SabreTools.IO.Extensions;
 using SabreTools.Text.Extensions;
 
@@ -119,7 +120,7 @@ namespace SabreTools.Wrappers
             return $"{ver.Major}.{ver.Minor}.{ver.Build}.{ver.Revision}";
         }
 
-        internal static void Print(StringBuilder builder, DirectoryDescriptor dd, uint sectorNumber, bool recursive = false)
+        internal void Print(StringBuilder builder, DirectoryDescriptor dd, uint sectorNumber, bool recursive = false)
         {
             builder.AppendLine($"  Directory Descriptor (Sector {sectorNumber}):");
             builder.AppendLine("  -------------------------");
