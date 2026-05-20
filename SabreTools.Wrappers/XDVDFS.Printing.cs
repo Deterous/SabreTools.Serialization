@@ -11,15 +11,6 @@ namespace SabreTools.Wrappers
 {
     public partial class XDVDFS : IPrintable
     {
-        #region Printing State
-
-        /// <summary>
-        /// Queued objects for recursive printing
-        /// </summary>
-        private List<DirectoryRecord> files = [];
-
-        #endregion
-
 #if NETCOREAPP
         /// <inheritdoc/>
         public string ExportJSON(bool recursive) => System.Text.Json.JsonSerializer.Serialize(Model, _jsonSerializerOptions);
@@ -41,15 +32,18 @@ namespace SabreTools.Wrappers
             if (Model.LayoutDescriptor is not null)
                 Print(builder, Model.LayoutDescriptor);
 
+            List<DirectoryRecord> subFiles = [];
             foreach (var kvp in Model.DirectoryDescriptors)
             {
-                Print(builder, kvp.Value, kvp.Key, recursive);
+                var files = Print(builder, kvp.Value, kvp.Key, recursive);
+                if (recursive)
+                    subFiles.AddRange(files);
             }
 
             if (recursive)
             {
                 long initialOffset = _dataSource.Position;
-                foreach (DirectoryRecord dr in files)
+                foreach (DirectoryRecord dr in subFiles)
                 {
                     _dataSource.Seek(initialOffset + Constants.SectorSize * dr.ExtentOffset, SeekOrigin.Begin);
                     byte[] magic = _dataSource.ReadBytes(16);
@@ -120,13 +114,25 @@ namespace SabreTools.Wrappers
             return $"{ver.Major}.{ver.Minor}.{ver.Build}.{ver.Revision}";
         }
 
-        internal void Print(StringBuilder builder, DirectoryDescriptor dd, uint sectorNumber, bool recursive = false)
+        internal static Print(StringBuilder builder, DirectoryDescriptor dd, uint sectorNumber)
+        {
+            Print(builder, dd, sectorNumber, false);
+        }
+
+        private static List<DirectoryRecord>? Print(StringBuilder builder, DirectoryDescriptor dd, uint sectorNumber, bool recursive)
         {
             builder.AppendLine($"  Directory Descriptor (Sector {sectorNumber}):");
             builder.AppendLine("  -------------------------");
 
+            List<DirectoryRecord> files = [];
             foreach (DirectoryRecord dr in dd.DirectoryRecords)
+            {
                 Print(builder, dr, recursive);
+
+                // Append files to queue for recursive printing
+                if (recursive && (dr.FileFlags & FileFlags.DIRECTORY) != FileFlags.DIRECTORY)
+                    files.Add(dr);
+            }
 
             if (dd.Padding is null)
                 builder.AppendLine("None", "    Padding");
@@ -136,9 +142,14 @@ namespace SabreTools.Wrappers
                 builder.AppendLine("Not all 0xFF", "    Padding");
 
             builder.AppendLine();
+
+            if (recursive)
+                return files;
+            else
+                return null;
         }
 
-        private void Print(StringBuilder builder, DirectoryRecord dr, bool recursive = false)
+        private static void Print(StringBuilder builder, DirectoryRecord dr)
         {
             builder.AppendLine($"      Directory Record:");
             builder.AppendLine("      -------------------------");
@@ -169,10 +180,6 @@ namespace SabreTools.Wrappers
                 builder.AppendLine("Not all 0xFF", "      Padding");
 
             builder.AppendLine();
-
-            // Append files to queue for recursive printing
-            if (recursive && (dr.FileFlags & FileFlags.DIRECTORY) != FileFlags.DIRECTORY)
-                files.Add(dr);
         }
     }
 }
