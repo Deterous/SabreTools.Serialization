@@ -47,11 +47,15 @@ namespace SabreTools.Wrappers
                 {
                     _dataSource.Seek(initialOffset + Constants.SectorSize * dr.ExtentOffset, SeekOrigin.Begin);
                     byte[] magic = _dataSource.PeekBytes(16);
-                    string extension = Path.GetExtension(Encoding.UTF8.GetString(dr.Filename)).TrimStart('.');
+                    string filename = Encoding.UTF8.GetString(dr.Filename);
+                    string extension = Path.GetExtension(filename).TrimStart('.');
                     WrapperType ft = WrapperFactory.GetFileType(magic, extension);
                     var wrapper = WrapperFactory.CreateWrapper(ft, _dataSource);
                     if (wrapper is null || wrapper is not IPrintable printable)
                         continue;
+                    
+                    builder.AppendLine($"Information for {filename}");
+                    builder.AppendLine("-------------------------");
                     printable.PrintInformation(builder, recursive);
                 }
             }
