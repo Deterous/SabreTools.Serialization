@@ -44,7 +44,7 @@ namespace SabreTools.Wrappers
             }
         }
 
-        private static void RecursivePrint(uint sectorNumber, string filePath, long initialOffset)
+        private void RecursivePrint(StringBuilder builder, uint sectorNumber, string filePath, long initialOffset)
         {
             foreach (DirectoryRecord dr in Model.DirectoryDescriptors[sectorNumber])
             {
@@ -54,7 +54,7 @@ namespace SabreTools.Wrappers
                 // Recurse into directory
                 if ((dr.FileFlags & FileFlags.DIRECTORY) == FileFlags.DIRECTORY)
                 {
-                    RecursivePrint(dr.ExtentOffset, path, initialOffset);
+                    RecursivePrint(builder, dr.ExtentOffset, path, initialOffset);
                     continue;
                 }
 
