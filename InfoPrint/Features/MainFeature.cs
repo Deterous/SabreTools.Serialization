@@ -39,7 +39,7 @@ namespace InfoPrint.Features
         internal readonly FlagInput JsonInput = new(_jsonName, ["-j", "--json"], "Print info as JSON");
 
         private const string _recursiveName = "recursive";
-        internal readonly FlagInput RecursiveInput = new(_recursiveName, ["-r", "--recursive"], "Print info from files within files");
+        internal readonly FlagInput RecursiveInput = new(_recursiveName, ["-r", "--recursive"], "Recursively print info from embedded files");
 
         #endregion
 

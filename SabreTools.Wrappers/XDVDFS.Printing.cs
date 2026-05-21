@@ -35,8 +35,8 @@ namespace SabreTools.Wrappers
             List<DirectoryRecord> subFiles = [];
             foreach (var kvp in Model.DirectoryDescriptors)
             {
-                var files = Print(builder, kvp.Value, kvp.Key, recursive);
-                if (recursive && files is not null)
+                var files = Print(builder, kvp.Value, kvp.Key);
+                if (recursive)
                     subFiles.AddRange(files);
             }
 
@@ -45,6 +45,7 @@ namespace SabreTools.Wrappers
                 long initialOffset = _dataSource.Position;
                 foreach (DirectoryRecord dr in subFiles)
                 {
+                    // Parse embedded file
                     _dataSource.Seek(initialOffset + Constants.SectorSize * dr.ExtentOffset, SeekOrigin.Begin);
                     byte[] magic = _dataSource.PeekBytes(16);
                     string filename = Encoding.UTF8.GetString(dr.Filename);
@@ -54,6 +55,7 @@ namespace SabreTools.Wrappers
                     if (wrapper is null || wrapper is not IPrintable printable)
                         continue;
                     
+                    // Print info for embedded file
                     builder.AppendLine($"Information for {filename}");
                     builder.AppendLine("-------------------------");
                     printable.PrintInformation(builder, recursive);
@@ -118,12 +120,7 @@ namespace SabreTools.Wrappers
             return $"{ver.Major}.{ver.Minor}.{ver.Build}.{ver.Revision}";
         }
 
-        internal static void Print(StringBuilder builder, DirectoryDescriptor dd, uint sectorNumber)
-        {
-            Print(builder, dd, sectorNumber, false);
-        }
-
-        private static List<DirectoryRecord>? Print(StringBuilder builder, DirectoryDescriptor dd, uint sectorNumber, bool recursive)
+        private static List<DirectoryRecord> Print(StringBuilder builder, DirectoryDescriptor dd, uint sectorNumber)
         {
             builder.AppendLine($"  Directory Descriptor (Sector {sectorNumber}):");
             builder.AppendLine("  -------------------------");
@@ -134,7 +131,7 @@ namespace SabreTools.Wrappers
                 Print(builder, dr);
 
                 // Append files to queue for recursive printing
-                if (recursive && (dr.FileFlags & FileFlags.DIRECTORY) != FileFlags.DIRECTORY)
+                if ((dr.FileFlags & FileFlags.DIRECTORY) != FileFlags.DIRECTORY)
                     files.Add(dr);
             }
 
@@ -147,10 +144,7 @@ namespace SabreTools.Wrappers
 
             builder.AppendLine();
 
-            if (recursive)
-                return files;
-            else
-                return null;
+            return files;
         }
 
         private static void Print(StringBuilder builder, DirectoryRecord dr)
