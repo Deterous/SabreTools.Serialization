@@ -49,13 +49,13 @@ namespace SabreTools.Wrappers
             foreach (DirectoryRecord dr in Model.DirectoryDescriptors[sectorNumber])
             {
                 string filename = Encoding.UTF8.GetString(dr.Filename);
-                string path = Path.Combine(filePath, Encoding.UTF8.GetString(filename));
+                string path = Path.Combine(filePath, filename);
 
                 // Recurse into directory
                 if ((dr.FileFlags & FileFlags.DIRECTORY) == FileFlags.DIRECTORY)
                 {
-                    RecursivePrint(dr.ExtentOffset, path, dr.ExtentOffset);
-                    return;
+                    RecursivePrint(dr.ExtentOffset, path, initialOffset);
+                    continue;
                 }
 
                 // Parse embedded file
