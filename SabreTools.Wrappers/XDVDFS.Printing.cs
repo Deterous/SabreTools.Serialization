@@ -131,20 +131,13 @@ namespace SabreTools.Wrappers
             return $"{ver.Major}.{ver.Minor}.{ver.Build}.{ver.Revision}";
         }
 
-        internal static List<DirectoryRecord> Print(StringBuilder builder, DirectoryDescriptor dd, uint sectorNumber)
+        internal static void Print(StringBuilder builder, DirectoryDescriptor dd, uint sectorNumber)
         {
             builder.AppendLine($"  Directory Descriptor (Sector {sectorNumber}):");
             builder.AppendLine("  -------------------------");
 
-            List<DirectoryRecord> files = [];
             foreach (DirectoryRecord dr in dd.DirectoryRecords)
-            {
                 Print(builder, dr);
-
-                // Append files to queue for recursive printing
-                if ((dr.FileFlags & FileFlags.DIRECTORY) != FileFlags.DIRECTORY)
-                    files.Add(dr);
-            }
 
             if (dd.Padding is null)
                 builder.AppendLine("None", "    Padding");
@@ -154,8 +147,6 @@ namespace SabreTools.Wrappers
                 builder.AppendLine("Not all 0xFF", "    Padding");
 
             builder.AppendLine();
-
-            return files;
         }
 
         private static void Print(StringBuilder builder, DirectoryRecord dr)
