@@ -46,6 +46,9 @@ namespace SabreTools.Wrappers
 
         private void RecursivePrint(StringBuilder builder, uint sectorNumber, string filePath, long initialOffset)
         {
+            if (!Model.DirectoryDescriptors.ContainsKey(sectorNumber))
+                return false;
+
             foreach (DirectoryRecord dr in Model.DirectoryDescriptors[sectorNumber].DirectoryRecords)
             {
                 string filename = Encoding.UTF8.GetString(dr.Filename);
