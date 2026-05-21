@@ -40,13 +40,13 @@ namespace SabreTools.Wrappers
             if (recursive)
             {
                 long initialOffset = _dataSource.Position;
-                RecursivePrint(Model.VolumeDescriptor.RootOffset, "\\", initialOffset);
+                RecursivePrint(builder, Model.VolumeDescriptor.RootOffset, "\\", initialOffset);
             }
         }
 
         private void RecursivePrint(StringBuilder builder, uint sectorNumber, string filePath, long initialOffset)
         {
-            foreach (DirectoryRecord dr in Model.DirectoryDescriptors[sectorNumber])
+            foreach (DirectoryRecord dr in Model.DirectoryDescriptors[sectorNumber].DirectoryRecords)
             {
                 string filename = Encoding.UTF8.GetString(dr.Filename);
                 string path = Path.Combine(filePath, filename);
@@ -70,7 +70,7 @@ namespace SabreTools.Wrappers
                 // Print info for embedded file
                 builder.AppendLine($"Information for {path}");
                 builder.AppendLine("-------------------------");
-                printable.PrintInformation(builder, recursive);
+                printable.PrintInformation(builder, true);
             }
         }
 
