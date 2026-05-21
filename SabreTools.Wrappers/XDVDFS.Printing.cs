@@ -120,7 +120,7 @@ namespace SabreTools.Wrappers
             return $"{ver.Major}.{ver.Minor}.{ver.Build}.{ver.Revision}";
         }
 
-        private static List<DirectoryRecord> Print(StringBuilder builder, DirectoryDescriptor dd, uint sectorNumber)
+        internal static List<DirectoryRecord> Print(StringBuilder builder, DirectoryDescriptor dd, uint sectorNumber)
         {
             builder.AppendLine($"  Directory Descriptor (Sector {sectorNumber}):");
             builder.AppendLine("  -------------------------");
