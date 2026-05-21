@@ -127,7 +127,7 @@ namespace SabreTools.Wrappers
                     succeeded &= ExtractFile(dr, encoding, blockLength, false, outputDirectory, includeDebug);
 
                     // Also extract from BigEndian values if ambiguous
-                    // TODO: How to treat 
+                    // TODO: How to treat files with same name but different location?
                     // if (!dr.ExtentLocation.IsValid)
                     //     succeeded &= ExtractFile(dr, encoding, blockLength, true, outputDirectory, includeDebug);
                 }
