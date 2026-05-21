@@ -1,7 +1,10 @@
 using System;
 using System.Collections.Generic;
+using System.IO;
 using System.Text;
+using SabreTools.Data.Extensions;
 using SabreTools.Data.Models.ISO9660;
+using SabreTools.IO.Extensions;
 using SabreTools.Numerics.Extensions;
 using SabreTools.Text.Extensions;
 
@@ -48,6 +51,11 @@ namespace SabreTools.Wrappers
             {
                 long initialOffset = _dataSource.Position;
 
+                // Determine and validate sector length, default to 2048
+                short sectorLength = (short)(Model.SystemArea.Length / 16);
+                if (sectorLength < 2048 || (sectorLength & (sectorLength - 1)) != 0)
+                    sectorLength = 2048;
+
                 // Loop through all Volume Descriptors to print files from each directory hierarchy
                 // Note: This will prioritize the last volume descriptor directory hierarchies first (prioritises those filenames)
                 // This is useful as the Unicode filenames are in the 
@@ -66,18 +74,18 @@ namespace SabreTools.Wrappers
                     var blockLength = vd.GetLogicalBlockSize(sectorLength);
 
                     // TODO: Better encoding detection (EscapeSequences)
-                    var encoding = Encoding.UTF8;
+                    encoding = Encoding.UTF8;
                     if (vd is SupplementaryVolumeDescriptor)
                         encoding = Encoding.BigEndianUnicode;
 
-                    RecursivePrint(builder, rootDirectoryRecord.ExtentLocation.LittleEndian, "\\", encoding, initialOffset);
+                    RecursivePrint(builder, rootDirectoryRecord.ExtentLocation.LittleEndian, "\\", encoding, blockLength, initialOffset);
                     if (!rootDirectoryRecord.ExtentLocation.IsValid)
-                        RecursivePrint(builder, rootDirectoryRecord.ExtentLocation.BigEndian, "\\", encoding, initialOffset);
+                        RecursivePrint(builder, rootDirectoryRecord.ExtentLocation.BigEndian, "\\", encoding, blockLength, initialOffset);
                 }
             }
         }
 
-        private void RecursivePrint(StringBuilder builder, uint sectorNumber, string filePath, Encoding encoding, int blockLength, long initialOffset)
+        private void RecursivePrint(StringBuilder builder, int sectorNumber, string filePath, Encoding encoding, short blockLength, long initialOffset)
         {
             // Check that directory exists in model
             if (!Model.DirectoryDescriptors.TryGetValue(sectorNumber, out FileExtent? value))
@@ -127,8 +135,8 @@ namespace SabreTools.Wrappers
                     {
                         try
                         {
-                            long offset = initialOffset + (dr.ExtentLocation.LittleEndian + dr.ExtendedAttributeRecordLength) * blockLength;
-                            var wrapper = GetFileWrapper(offset);
+                            long offset = initialOffset + ((long)dr.ExtentLocation.LittleEndian + (long)dr.ExtendedAttributeRecordLength) * (long)blockLength;
+                            var wrapper = GetFileWrapper(offset, filename);
                             if (wrapper is not null && wrapper is IPrintable printable)
                             {
                                 // Print info for embedded file
@@ -152,7 +160,7 @@ namespace SabreTools.Wrappers
                         try
                         {
                             long offset = initialOffset + (dr.ExtentLocation.BigEndian + dr.ExtendedAttributeRecordLength) * blockLength;
-                            var wrapper = GetFileWrapper(offset);
+                            var wrapper = GetFileWrapper(offset, filename);
                             if (wrapper is not null && wrapper is IPrintable printable)
                             {
                                 // Print info for embedded file
@@ -173,7 +181,7 @@ namespace SabreTools.Wrappers
             }
         }
 
-        private IWrapper? GetFileWrapper(long offset)
+        private IWrapper? GetFileWrapper(long offset, string filename)
         {
             _dataSource.Seek(offset, SeekOrigin.Begin);
             byte[] magic = _dataSource.PeekBytes(16);
